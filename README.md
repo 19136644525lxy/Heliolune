@@ -80,10 +80,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 
 ## 文档与许可
 
-- 规划与完整功能：[docs/PLAN.md](docs/PLAN.md)、[docs/FEATURES.md](docs/FEATURES.md)
-- 渲染说明：[docs/RENDERING.md](docs/RENDERING.md)
-- 版本记录：[CHANGELOG.md](CHANGELOG.md)（历史详情见 [docs/CHANGELOG.md](docs/CHANGELOG.md)）
-- Modrinth 上传信息：[docs/MODRINTH.md](docs/MODRINTH.md)
+- 版本记录：[CHANGELOG.md](CHANGELOG.md)
 - 素材署名与许可：[CREDITS.md](CREDITS.md)
 - 源码与问题反馈：[GitHub](https://github.com/19136644525lxy/Heliolune)
 

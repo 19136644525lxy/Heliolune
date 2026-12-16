@@ -80,10 +80,7 @@ Release jars are written to `fabric/build/libs/` and `neoforge/build/libs/` with
 
 ## Docs & license
 
-- Planning and full features: [docs/PLAN.md](docs/PLAN.md), [docs/FEATURES.md](docs/FEATURES.md) (currently in Chinese)
-- Rendering notes: [docs/RENDERING.md](docs/RENDERING.md)
-- Release notes: [CHANGELOG.md](CHANGELOG.md) (detailed history: [docs/CHANGELOG.md](docs/CHANGELOG.md))
-- Modrinth upload details: [docs/MODRINTH.md](docs/MODRINTH.md)
+- Release notes: [CHANGELOG.md](CHANGELOG.md)
 - Credits and asset licenses: [CREDITS.md](CREDITS.md)
 - Source and issue tracker: [GitHub](https://github.com/19136644525lxy/Heliolune)
 

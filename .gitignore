@@ -9,3 +9,4 @@ run/
 *.iml
 *.log
 **/logs/
+/docs/

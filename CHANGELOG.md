@@ -26,5 +26,3 @@ First public alpha for community testing.
 - Fabric Loader ≥ 0.20.1 with Fabric API and Architectury API 23.2.3.
 - NeoForge 26.4.0.32-beta (or compatible 26.4 build) with Architectury API 23.2.3.
 - Alpha release: back up worlds before testing. Iris shader packs use vanilla sky fallback under `shader_mode=AUTO`.
-
-Detailed development history: [docs/CHANGELOG.md](docs/CHANGELOG.md).
