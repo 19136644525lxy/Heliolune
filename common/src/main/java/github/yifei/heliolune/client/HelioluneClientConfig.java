@@ -1,10 +1,15 @@
 package github.yifei.heliolune.client;
 
 import github.yifei.heliolune.Heliolune;
+import github.yifei.heliolune.ConfigFileUpdater;
+import java.io.IOException;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import net.minecraft.client.Minecraft;
 
@@ -45,6 +50,8 @@ public final class HelioluneClientConfig {
 
     private static final String DEFAULT_FILE = """
             # Heliolune client rendering options
+            # config_version: schema version used for automatic config updates (do not edit)
+            config_version=1
             # enabled: master switch for the custom sky renderer
             enabled=true
             # force_vanilla: always draw the vanilla sun and moon
@@ -65,6 +72,9 @@ public final class HelioluneClientConfig {
             shader_mode=AUTO
             """;
 
+    private static final int CONFIG_VERSION = 1;
+    private static final double OLD_SUN_SIZE_SCALE = 20.0;
+    private static final double OLD_MOON_SIZE_SCALE = 40.0;
     private static final Settings DEFAULTS = new Settings(
             true, false, true, 40.0, 80.0, true, Quality.HIGH, ShaderMode.AUTO);
     private static volatile Settings settings = DEFAULTS;
@@ -87,41 +97,97 @@ public final class HelioluneClientConfig {
             Path file = configDir.resolve("heliolune-client.properties");
             if (!Files.exists(file)) {
                 Files.createDirectories(configDir);
-                Files.writeString(file, DEFAULT_FILE);
+                Files.writeString(file, DEFAULT_FILE, StandardCharsets.UTF_8);
                 settings = DEFAULTS;
                 Heliolune.LOGGER.info("Heliolune wrote default client config to {}", file);
                 return;
             }
-            Properties properties = new Properties();
-            try (Reader reader = Files.newBufferedReader(file)) {
-                properties.load(reader);
-            }
-            boolean enabled = parseBoolean(properties, "enabled", DEFAULTS.enabled());
-            boolean forceVanilla = parseBoolean(properties, "force_vanilla", DEFAULTS.forceVanilla());
-            boolean realisticSizes = parseBoolean(properties, "realistic_sizes", DEFAULTS.realisticSizes());
-            double legacyScale = parseDouble(properties, "size_scale", DEFAULTS.moonSizeScale());
-            double sunSizeScale = parseDouble(properties, "sun_size_scale", DEFAULTS.sunSizeScale());
-            double moonSizeScale = parseDouble(properties, "moon_size_scale", legacyScale);
-            sunSizeScale = Math.max(0.25, Math.min(256.0, sunSizeScale));
-            moonSizeScale = Math.max(0.25, Math.min(256.0, moonSizeScale));
-            boolean darken = parseBoolean(properties, "darken_sky_during_eclipse", DEFAULTS.darkenSkyDuringEclipse());
-            Quality quality = DEFAULTS.quality();
-            String qualityValue = properties.getProperty("quality", quality.name()).trim().toUpperCase(Locale.ROOT);
-            try {
-                quality = Quality.valueOf(qualityValue);
-            } catch (IllegalArgumentException ignored) {
-                Heliolune.LOGGER.warn("Unknown Heliolune quality '{}', using {}", qualityValue, quality);
-            }
-            ShaderMode shaderMode = parseShaderMode(properties.getProperty("shader_mode"));
-            settings = new Settings(
-                    enabled, forceVanilla, realisticSizes, sunSizeScale, moonSizeScale, darken, quality, shaderMode);
-            Heliolune.LOGGER.info(
-                    "Heliolune client config loaded (quality={}, realisticSizes={}, sunScale={}, moonScale={}, shaderMode={})",
-                    quality, realisticSizes, sunSizeScale, moonSizeScale, shaderMode);
+            settings = loadFrom(file);
         } catch (Throwable throwable) {
             Heliolune.LOGGER.warn("Failed to read Heliolune client config; using defaults", throwable);
             settings = DEFAULTS;
         }
+    }
+
+    static Settings loadFrom(Path file) throws IOException {
+        Properties properties = new Properties();
+        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            properties.load(reader);
+        }
+        Map<String, String> updates = new LinkedHashMap<>();
+        migrate(properties, updates);
+        try {
+            ConfigFileUpdater.Result result = ConfigFileUpdater.apply(file, properties, updates, DEFAULT_FILE);
+            if (result.changed()) {
+                Heliolune.LOGGER.info(
+                        "Heliolune client config updated automatically (updated={}, added={})",
+                        result.updated(), result.added());
+            }
+        } catch (IOException exception) {
+            Heliolune.LOGGER.warn("Failed to update Heliolune client config on disk; using loaded values", exception);
+        }
+        Settings loadedSettings = parseSettings(properties);
+        Heliolune.LOGGER.info(
+                "Heliolune client config loaded (quality={}, realisticSizes={}, sunScale={}, moonScale={}, shaderMode={})",
+                loadedSettings.quality(), loadedSettings.realisticSizes(), loadedSettings.sunSizeScale(),
+                loadedSettings.moonSizeScale(), loadedSettings.shaderMode());
+        return loadedSettings;
+    }
+
+    private static void migrate(Properties properties, Map<String, String> updates) {
+        int version = ConfigFileUpdater.parseVersion(properties.getProperty("config_version"));
+        if (version >= CONFIG_VERSION) {
+            return;
+        }
+        // Version 0 -> 1: shipped defaults changed from 20/40 to 40/80 in v0.15.
+        // Only rewrite values that still equal the old defaults, preserving custom values.
+        upgradeOldDefault(properties, updates, "sun_size_scale", OLD_SUN_SIZE_SCALE, DEFAULTS.sunSizeScale());
+        if (properties.containsKey("moon_size_scale")) {
+            upgradeOldDefault(properties, updates, "moon_size_scale", OLD_MOON_SIZE_SCALE, DEFAULTS.moonSizeScale());
+        } else {
+            String legacy = properties.getProperty("size_scale");
+            if (legacy != null) {
+                double parsed = parseDoubleValue(legacy, Double.NaN);
+                if (!Double.isNaN(parsed) && Math.abs(parsed - OLD_MOON_SIZE_SCALE) > 1.0e-9) {
+                    updates.put("moon_size_scale", Double.toString(parsed));
+                }
+            }
+        }
+        updates.put("config_version", Integer.toString(CONFIG_VERSION));
+    }
+
+    private static void upgradeOldDefault(Properties properties, Map<String, String> updates,
+                                          String key, double oldDefault, double newDefault) {
+        String value = properties.getProperty(key);
+        if (value == null) {
+            return;
+        }
+        double parsed = parseDoubleValue(value, Double.NaN);
+        if (!Double.isNaN(parsed) && Math.abs(parsed - oldDefault) < 1.0e-9) {
+            updates.put(key, Double.toString(newDefault));
+        }
+    }
+
+    private static Settings parseSettings(Properties properties) {
+        boolean enabled = parseBoolean(properties, "enabled", DEFAULTS.enabled());
+        boolean forceVanilla = parseBoolean(properties, "force_vanilla", DEFAULTS.forceVanilla());
+        boolean realisticSizes = parseBoolean(properties, "realistic_sizes", DEFAULTS.realisticSizes());
+        double legacyScale = parseDouble(properties, "size_scale", DEFAULTS.moonSizeScale());
+        double sunSizeScale = parseDouble(properties, "sun_size_scale", DEFAULTS.sunSizeScale());
+        double moonSizeScale = parseDouble(properties, "moon_size_scale", legacyScale);
+        sunSizeScale = Math.max(0.25, Math.min(256.0, sunSizeScale));
+        moonSizeScale = Math.max(0.25, Math.min(256.0, moonSizeScale));
+        boolean darken = parseBoolean(properties, "darken_sky_during_eclipse", DEFAULTS.darkenSkyDuringEclipse());
+        Quality quality = DEFAULTS.quality();
+        String qualityValue = properties.getProperty("quality", quality.name()).trim().toUpperCase(Locale.ROOT);
+        try {
+            quality = Quality.valueOf(qualityValue);
+        } catch (IllegalArgumentException ignored) {
+            Heliolune.LOGGER.warn("Unknown Heliolune quality '{}', using {}", qualityValue, quality);
+        }
+        ShaderMode shaderMode = parseShaderMode(properties.getProperty("shader_mode"));
+        return new Settings(
+                enabled, forceVanilla, realisticSizes, sunSizeScale, moonSizeScale, darken, quality, shaderMode);
     }
 
     private static boolean parseBoolean(Properties properties, String key, boolean fallback) {
@@ -131,12 +197,13 @@ public final class HelioluneClientConfig {
 
     private static double parseDouble(Properties properties, String key, double fallback) {
         String value = properties.getProperty(key);
-        if (value == null) {
-            return fallback;
-        }
+        return value == null ? fallback : parseDoubleValue(value, fallback);
+    }
+
+    private static double parseDoubleValue(String value, double fallback) {
         try {
             return Double.parseDouble(value.trim());
-        } catch (NumberFormatException ignored) {
+        } catch (NumberFormatException | NullPointerException ignored) {
             return fallback;
         }
     }

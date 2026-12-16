@@ -4,9 +4,12 @@ import dev.architectury.platform.Platform;
 import github.yifei.heliolune.astronomy.FictionalCalendar;
 
 import java.io.Reader;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Properties;
 
 /**
@@ -44,6 +47,8 @@ public final class HelioluneServerConfig {
     private static final String FILE_NAME = "heliolune-server.properties";
     private static final String DEFAULT_FILE = """
             # Heliolune server settings.
+            # config_version: schema version used for automatic config updates (do not edit)
+            config_version=1
             # Whether the Sun-Moon Harmony buff is granted during a total solar eclipse.
             enabled=true
             # Duration of the buff in seconds (1-600). The eclipses themselves are fixed by the calendar.
@@ -90,6 +95,7 @@ public final class HelioluneServerConfig {
             # survival/adventure mode and landing safety server-side. Independent of notifications_*.
             eclipse_warp_enabled=true
             """;
+    private static final int CONFIG_VERSION = 1;
     private static final Settings DEFAULTS = new Settings(
             true, 60, true, true, true, true, true, true, true, true, true,
             true, true, true, true, true,
@@ -116,43 +122,66 @@ public final class HelioluneServerConfig {
                 Files.createDirectories(path.getParent());
                 Files.writeString(path, DEFAULT_FILE, StandardCharsets.UTF_8);
             }
-            Properties properties = new Properties();
-            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                properties.load(reader);
-            }
-            boolean enabled = parseBoolean(properties.getProperty("enabled"), true);
-            int duration = parseInt(properties.getProperty("duration_seconds"), 60);
-            duration = Math.max(1, Math.min(600, duration));
-            boolean gameplayEnabled = parseBoolean(properties.getProperty("gameplay_enabled"), true);
-            boolean bloodMoonGameplay = parseBoolean(properties.getProperty("blood_moon_gameplay"), true);
-            boolean sleepBlocked = parseBoolean(properties.getProperty("sleep_blocked_by_blood_moon"), true);
-            boolean cropGrowth = parseBoolean(properties.getProperty("crop_growth_enabled"), true);
-            boolean breeding = parseBoolean(properties.getProperty("breeding_enabled"), true);
-            boolean lowGravity = parseBoolean(properties.getProperty("low_gravity_enabled"), true);
-            boolean blueLuck = parseBoolean(properties.getProperty("blue_moon_luck_enabled"), true);
-            boolean blueEnchant = parseBoolean(properties.getProperty("blue_moon_enchant_discount_enabled"), true);
-            boolean notifications = parseBoolean(properties.getProperty("notifications_enabled"), true);
-            boolean monsterSpawns = parseBoolean(properties.getProperty("monster_spawns_enabled"), true);
-            boolean blackMoonSpawns = parseBoolean(properties.getProperty("black_moon_spawn_enabled"), true);
-            boolean fullMoonEquipment = parseBoolean(properties.getProperty("full_moon_equipment_enabled"), true);
-            boolean huntersMoonXp = parseBoolean(properties.getProperty("hunters_moon_xp_enabled"), true);
-            boolean blueMoonFishing = parseBoolean(properties.getProperty("blue_moon_fishing_enabled"), true);
-            FictionalCalendar.LeapRule leapRule =
-                    parseLeapRule(properties.getProperty("calendar_leap_rule"));
-            NotificationMode notificationMode =
-                    parseNotificationMode(properties.getProperty("notifications_mode"));
-            boolean eclipseWarp = parseBoolean(properties.getProperty("eclipse_warp_enabled"), true);
-            settings = new Settings(enabled, duration, gameplayEnabled, bloodMoonGameplay,
-                    sleepBlocked, cropGrowth, breeding, lowGravity, blueLuck, blueEnchant, notifications,
-                    monsterSpawns, blackMoonSpawns, fullMoonEquipment, huntersMoonXp, blueMoonFishing,
-                    leapRule, notificationMode, eclipseWarp);
-            Heliolune.LOGGER.info(
-                    "Heliolune server config loaded (enabled={}, durationSeconds={}, gameplayEnabled={}, leapRule={}, notificationsMode={}, eclipseWarpEnabled={})",
-                    enabled, duration, gameplayEnabled, leapRule, notificationMode, eclipseWarp);
+            settings = loadFrom(path);
         } catch (Throwable throwable) {
             Heliolune.LOGGER.warn("Failed to load Heliolune server config; using defaults", throwable);
             settings = DEFAULTS;
         }
+    }
+
+    static Settings loadFrom(Path path) throws IOException {
+        Properties properties = new Properties();
+        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            properties.load(reader);
+        }
+        Map<String, String> updates = new LinkedHashMap<>();
+        if (ConfigFileUpdater.parseVersion(properties.getProperty("config_version")) < CONFIG_VERSION) {
+            updates.put("config_version", Integer.toString(CONFIG_VERSION));
+        }
+        try {
+            ConfigFileUpdater.Result result = ConfigFileUpdater.apply(path, properties, updates, DEFAULT_FILE);
+            if (result.changed()) {
+                Heliolune.LOGGER.info(
+                        "Heliolune server config updated automatically (updated={}, added={})",
+                        result.updated(), result.added());
+            }
+        } catch (IOException exception) {
+            Heliolune.LOGGER.warn("Failed to update Heliolune server config on disk; using loaded values", exception);
+        }
+        return parseSettings(properties);
+    }
+
+    private static Settings parseSettings(Properties properties) {
+        boolean enabled = parseBoolean(properties.getProperty("enabled"), true);
+        int duration = parseInt(properties.getProperty("duration_seconds"), 60);
+        duration = Math.max(1, Math.min(600, duration));
+        boolean gameplayEnabled = parseBoolean(properties.getProperty("gameplay_enabled"), true);
+        boolean bloodMoonGameplay = parseBoolean(properties.getProperty("blood_moon_gameplay"), true);
+        boolean sleepBlocked = parseBoolean(properties.getProperty("sleep_blocked_by_blood_moon"), true);
+        boolean cropGrowth = parseBoolean(properties.getProperty("crop_growth_enabled"), true);
+        boolean breeding = parseBoolean(properties.getProperty("breeding_enabled"), true);
+        boolean lowGravity = parseBoolean(properties.getProperty("low_gravity_enabled"), true);
+        boolean blueLuck = parseBoolean(properties.getProperty("blue_moon_luck_enabled"), true);
+        boolean blueEnchant = parseBoolean(properties.getProperty("blue_moon_enchant_discount_enabled"), true);
+        boolean notifications = parseBoolean(properties.getProperty("notifications_enabled"), true);
+        boolean monsterSpawns = parseBoolean(properties.getProperty("monster_spawns_enabled"), true);
+        boolean blackMoonSpawns = parseBoolean(properties.getProperty("black_moon_spawn_enabled"), true);
+        boolean fullMoonEquipment = parseBoolean(properties.getProperty("full_moon_equipment_enabled"), true);
+        boolean huntersMoonXp = parseBoolean(properties.getProperty("hunters_moon_xp_enabled"), true);
+        boolean blueMoonFishing = parseBoolean(properties.getProperty("blue_moon_fishing_enabled"), true);
+        FictionalCalendar.LeapRule leapRule =
+                parseLeapRule(properties.getProperty("calendar_leap_rule"));
+        NotificationMode notificationMode =
+                parseNotificationMode(properties.getProperty("notifications_mode"));
+        boolean eclipseWarp = parseBoolean(properties.getProperty("eclipse_warp_enabled"), true);
+        Settings loadedSettings = new Settings(enabled, duration, gameplayEnabled, bloodMoonGameplay,
+                sleepBlocked, cropGrowth, breeding, lowGravity, blueLuck, blueEnchant, notifications,
+                monsterSpawns, blackMoonSpawns, fullMoonEquipment, huntersMoonXp, blueMoonFishing,
+                leapRule, notificationMode, eclipseWarp);
+        Heliolune.LOGGER.info(
+                "Heliolune server config loaded (enabled={}, durationSeconds={}, gameplayEnabled={}, leapRule={}, notificationsMode={}, eclipseWarpEnabled={})",
+                enabled, duration, gameplayEnabled, leapRule, notificationMode, eclipseWarp);
+        return loadedSettings;
     }
 
     public static synchronized void reload() {

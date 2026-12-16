@@ -19,6 +19,7 @@ First public alpha for community testing.
 - Fixed total lunar eclipses appearing as the sun during daytime by anchoring them to the nearest midnight.
 - Removed expensive per-tick astronomy searches that caused server tick drops and slow chunk loading around eclipses.
 - Improved eclipse and blood moon rendering, localization files, and star fade-in.
+- Client and server configs now update automatically on startup: missing options are added with comments, old default sun/moon scales migrate from 20/40 to 40/80, and custom values are preserved.
 
 ### Compatibility
 
