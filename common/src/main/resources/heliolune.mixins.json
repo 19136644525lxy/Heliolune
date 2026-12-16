@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "package": "github.yifei.heliolune.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "client": [
+    "LevelExtractorMixin",
+    "MinecraftMixin",
+    "SkyRendererAccessor",
+    "SkyRendererMixin"
+  ],
+  "mixins": [
+    "AbstractSkeletonMixin",
+    "AnimalMixin",
+    "BlockStateBaseMixin",
+    "CropBlockMixin",
+    "EnchantmentMenuMixin",
+    "FishingHookMixin",
+    "LivingEntityMixin",
+    "MinecraftServerMixin",
+    "MobMixin",
+    "MonsterMixin",
+    "NaturalSpawnerMixin",
+    "NaturalSpawnerSpawnStateMixin",
+    "ServerPlayerMixin",
+    "StemBlockMixin",
+    "VillagerMixin",
+    "ZombieMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

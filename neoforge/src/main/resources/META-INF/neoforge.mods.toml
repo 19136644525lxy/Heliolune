@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+issueTrackerURL = "https://github.com/19136644525lxy/Heliolune/issues"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "heliolune"
+version = "${version}"
+displayName = "Heliolune"
+authors = "yifei"
+description = '''
+Realistic sun, moon, eclipse and celestial-event simulation with sky rendering.
+'''
+logoFile = "assets/heliolune/icon.png"
+
+[[dependencies.heliolune]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.heliolune]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.heliolune]]
+modId = "architectury"
+type = "required"
+versionRange = "[23.2.3,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "heliolune.mixins.json"

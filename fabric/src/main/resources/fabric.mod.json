@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "heliolune",
+  "version": "${version}",
+  "name": "Heliolune",
+  "description": "Realistic sun, moon, eclipse and celestial-event simulation with sky rendering.",
+  "authors": [
+    "yifei"
+  ],
+  "license": "Apache-2.0",
+  "icon": "assets/heliolune/icon.png",
+  "contact": {
+    "homepage": "https://github.com/19136644525lxy/Heliolune",
+    "sources": "https://github.com/19136644525lxy/Heliolune",
+    "issues": "https://github.com/19136644525lxy/Heliolune/issues"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "github.yifei.heliolune.fabric.HelioluneFabric"
+    ],
+    "client": [
+      "github.yifei.heliolune.fabric.client.HelioluneFabricClient"
+    ]
+  },
+  "mixins": [
+    "heliolune.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "architectury": ">=23.2.3",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,11 @@
+.gradle/
+build/
+**/build/
+run/
+**/run/
+.tmp/
+/net/
+.idea/
+*.iml
+*.log
+**/logs/
