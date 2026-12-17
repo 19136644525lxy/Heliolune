@@ -1,5 +1,5 @@
 {
-  "heliolune.command.help": "Heliolune 管理命令（权限等级 2）：/heliolune status | trigger <event> [force] | force solar_eclipse|lunar_eclipse | skip | reload | verify | debug sky|eclipse|band | help。force solar_eclipse / force lunar_eclipse 可直接强制触发日全食 / 月全食；日全食事件在食日正午于主世界全局触发，所有玩家同时可见，不需要寻找观测点；status 不列出未来全食；血月与月亮事件在标题栏/动作栏/聊天栏提示，日食不发送标题/动作栏通知；每次全食开始时主世界玩家会收到一次可点击的安全传送消息（/heliolune_eclipse_tp，可在配置中用 eclipse_warp_enabled 关闭，窗口内仅生存/冒险可传送）。",
+  "heliolune.command.help": "Heliolune 管理命令（权限等级 2）：/heliolune status | trigger <event> [force] | force solar_eclipse|lunar_eclipse | skip | harmony [targets] | reload | verify | debug sky|eclipse|band | help。force solar_eclipse / force lunar_eclipse 可直接强制触发日全食 / 月全食；harmony 按配置时长授予日月同辉增益（默认给自己，控制台执行时给所有在线玩家，可选玩家选择器）；日全食事件在食日正午于主世界全局触发，所有玩家同时可见，不需要寻找观测点；status 不列出未来全食；血月与月亮事件在标题栏/动作栏/聊天栏提示，日食不发送标题/动作栏通知；每次全食开始时主世界玩家会收到一次可点击的安全传送消息（/heliolune_eclipse_tp，可在配置中用 eclipse_warp_enabled 关闭，窗口内仅生存/冒险可传送）。",
   "heliolune.command.no_server": "该命令需要在运行中的服务器世界执行。",
   "heliolune.command.status.header": "Heliolune 状态：%1$s（第 %2$s 天，%3$s）",
   "heliolune.command.status.moon": "月亮：%1$s，照明率 %2$s，距离 %3$s 地球半径",
@@ -11,6 +11,8 @@
   "heliolune.command.trigger.success": "已触发 %1$s：时间设为 %2$s（第 %3$s 天）。",
   "heliolune.command.skip.none": "当前没有活跃的 Heliolune 事件。",
   "heliolune.command.skip.success": "已跳过当前事件；时间设为 %1$s（第 %2$s 天）。",
+  "heliolune.command.harmony.success": "已为 %1$s 名玩家开启日月同辉，持续 %2$s 秒。",
+  "heliolune.command.harmony.none": "没有匹配到的存活玩家。",
   "heliolune.command.reload.success": "Heliolune 配置与数据包已重载。",
   "heliolune.command.debug.sky": "天空调试：%1$s（第 %2$s 天，%3$s）；太阳高度 %4$s°，月亮高度 %5$s°；月相 %6$s，照明率 %7$s，月距 %8$s 地球半径",
   "heliolune.command.debug.eclipse": "食象调试：日全食活跃=%1$s（食甚=%2$s）；月全食活跃=%3$s（u2..u3=%4$s..%5$s）",

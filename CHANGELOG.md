@@ -12,6 +12,7 @@ First public alpha for community testing.
 - Moon events: supermoon, micromoon, blue moon, black moon, harvest moon, and hunter's moon, with light vanilla-based gameplay effects.
 - Sun-Moon Harmony buff and matching sky visual.
 - Admin commands (`/heliolune`), server/client configuration, data-pack text overrides for ordinary moon events, and eclipse chat warp.
+- `/heliolune harmony [targets]` grants the Sun-Moon Harmony buff for the configured duration.
 
 ### Fixes
 

@@ -23,6 +23,7 @@ import github.yifei.heliolune.astronomy.WorldProjection;
 import github.yifei.heliolune.effect.SunMoonHarmonyService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -34,8 +35,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.effect.MobEffectInstance;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -81,6 +84,11 @@ public final class HelioluneAdminCommand {
                         .then(Commands.literal("lunar_eclipse").executes(context -> trigger(context.getSource(),
                                 "blood_moon", true))))
                 .then(Commands.literal("skip").executes(context -> skip(context.getSource())))
+                .then(Commands.literal("harmony")
+                        .executes(context -> harmony(context.getSource(), null))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(context -> harmony(context.getSource(),
+                                        EntityArgument.getPlayers(context, "targets")))))
                 .then(Commands.literal("reload").executes(context -> reload(context.getSource())))
                 .then(Commands.literal("verify").executes(context -> {
                     CommandSourceStack source = context.getSource();
@@ -101,6 +109,42 @@ public final class HelioluneAdminCommand {
     }
 
     // ---- Command implementations ----
+
+    private static int harmony(CommandSourceStack source, Collection<ServerPlayer> targets) {
+        MinecraftServer server = source.getServer();
+        if (server == null) {
+            source.sendFailure(Component.translatable("heliolune.command.no_server"));
+            return 0;
+        }
+        if (targets == null) {
+            ServerPlayer self = source.getPlayer();
+            targets = self != null ? List.of(self) : server.getPlayerList().getPlayers();
+        }
+        HelioluneServerConfig.Settings settings = HelioluneServerConfig.get();
+        int durationTicks = harmonyDurationTicks(settings.durationSeconds());
+        int granted = 0;
+        for (ServerPlayer player : targets) {
+            if (!player.isAlive()) {
+                continue;
+            }
+            player.addEffect(new MobEffectInstance(Heliolune.SUN_MOON_HARMONY.asHolder(),
+                    durationTicks, 0, false, false, true));
+            granted++;
+        }
+        if (granted == 0) {
+            source.sendFailure(Component.translatable("heliolune.command.harmony.none"));
+            return 0;
+        }
+        int count = granted;
+        int seconds = settings.durationSeconds();
+        source.sendSuccess(() -> Component.translatable(
+                "heliolune.command.harmony.success", count, seconds), false);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    public static int harmonyDurationTicks(int durationSeconds) {
+        return Math.max(1, Math.min(600, durationSeconds)) * 20;
+    }
 
     private static int status(CommandSourceStack source) {
         MinecraftServer server = source.getServer();

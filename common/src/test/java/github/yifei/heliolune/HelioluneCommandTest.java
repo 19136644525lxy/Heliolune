@@ -50,7 +50,7 @@ class HelioluneCommandTest {
 
         var heliolune = dispatcher.getRoot().getChild("heliolune");
         assertNotNull(heliolune);
-        assertEquals(8, heliolune.getChildren().size());
+        assertEquals(9, heliolune.getChildren().size());
         assertNotNull(heliolune.getChild("status"));
         assertNotNull(heliolune.getChild("trigger"));
         assertNotNull(heliolune.getChild("trigger").getChild("event").getChild("force"));
@@ -59,6 +59,9 @@ class HelioluneCommandTest {
         assertNotNull(force.getChild("solar_eclipse"));
         assertNotNull(force.getChild("lunar_eclipse"));
         assertNotNull(heliolune.getChild("skip"));
+        var harmony = heliolune.getChild("harmony");
+        assertNotNull(harmony);
+        assertNotNull(harmony.getChild("targets"));
         assertNotNull(heliolune.getChild("reload"));
         assertNotNull(heliolune.getChild("verify"));
         assertNotNull(heliolune.getChild("help"));
@@ -95,6 +98,24 @@ class HelioluneCommandTest {
             assertEquals(0, result);
             assertTrue(messages.stream().anyMatch(line -> line.contains("requires a running server world")),
                     messages.toString());
+        } finally {
+            Language.inject(original);
+        }
+    }
+
+    @Test
+    void harmonyWithoutServerFailsGracefully() throws Exception {
+        Language original = Language.getInstance();
+        try {
+            Language.inject(TestLanguageSupport.load("en_us"));
+            List<String> messages = new ArrayList<>();
+            int result = execute("heliolune harmony", messages);
+            assertEquals(0, result);
+            assertTrue(messages.stream().anyMatch(line -> line.contains("requires a running server world")),
+                    messages.toString());
+            assertEquals(1200, HelioluneAdminCommand.harmonyDurationTicks(60));
+            assertEquals(20, HelioluneAdminCommand.harmonyDurationTicks(0));
+            assertEquals(12000, HelioluneAdminCommand.harmonyDurationTicks(999));
         } finally {
             Language.inject(original);
         }
@@ -328,6 +349,7 @@ class HelioluneCommandTest {
                 assertTrue(messages.get(0).contains("verify"), locale);
                 assertTrue(messages.get(0).contains("/heliolune status"), locale);
                 assertTrue(messages.get(0).contains("trigger <event>"), locale);
+                assertTrue(messages.get(0).contains("harmony [targets]"), locale);
                 assertTrue(messages.get(0).contains("debug sky|eclipse|band"), locale);
                 assertTrue(messages.get(0).contains("heliolune_eclipse_tp"), locale);
                 assertFalse(messages.get(0).contains("heliolune.command.help"), locale);

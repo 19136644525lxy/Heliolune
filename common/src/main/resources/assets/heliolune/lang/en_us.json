@@ -1,5 +1,5 @@
 {
-  "heliolune.command.help": "Heliolune admin commands (level 2): /heliolune status | trigger <event> [force] | force solar_eclipse|lunar_eclipse | skip | reload | verify | debug sky|eclipse|band | help. force solar_eclipse / force lunar_eclipse immediately force-trigger a total solar / total lunar eclipse; total solar eclipses are global events at noon of the eclipse day, visible to every player anywhere in the Overworld; status never lists future eclipses; Blood Moon and moon events notify via title, action bar or chat, while solar eclipses never send title/action-bar notifications; at the start of each total eclipse overworld players receive one clickable safe teleport message (/heliolune_eclipse_tp, disable with eclipse_warp_enabled; survival/adventure only during the window).",
+  "heliolune.command.help": "Heliolune admin commands (level 2): /heliolune status | trigger <event> [force] | force solar_eclipse|lunar_eclipse | skip | harmony [targets] | reload | verify | debug sky|eclipse|band | help. force solar_eclipse / force lunar_eclipse immediately force-trigger a total solar / total lunar eclipse; harmony grants the Sun-Moon Harmony buff (default: yourself, or all online players from the console; optional player selector) for the configured duration; total solar eclipses are global events at noon of the eclipse day, visible to every player anywhere in the Overworld; status never lists future eclipses; Blood Moon and moon events notify via title, action bar or chat, while solar eclipses never send title/action-bar notifications; at the start of each total eclipse overworld players receive one clickable safe teleport message (/heliolune_eclipse_tp, disable with eclipse_warp_enabled; survival/adventure only during the window).",
   "heliolune.command.no_server": "This command requires a running server world.",
   "heliolune.command.status.header": "Heliolune status: %1$s (day %2$s, %3$s)",
   "heliolune.command.status.moon": "Moon: %1$s, illumination %2$s, distance %3$s Earth radii",
@@ -11,6 +11,8 @@
   "heliolune.command.trigger.success": "Triggered %1$s: time set to %2$s (day %3$s).",
   "heliolune.command.skip.none": "No Heliolune event is active now.",
   "heliolune.command.skip.success": "Skipped the active event; time set to %1$s (day %2$s).",
+  "heliolune.command.harmony.success": "Enabled Sun-Moon Harmony for %1$s player(s) for %2$s seconds.",
+  "heliolune.command.harmony.none": "No living players matched.",
   "heliolune.command.reload.success": "Heliolune configuration and data packs reloaded.",
   "heliolune.command.debug.sky": "Sky debug: %1$s (day %2$s, %3$s); sun altitude %4$s°, moon altitude %5$s°; phase %6$s, illumination %7$s, moon distance %8$s ER",
   "heliolune.command.debug.eclipse": "Eclipse debug: total solar active=%1$s (greatest=%2$s); total lunar active=%3$s (u2..u3=%4$s..%5$s)",

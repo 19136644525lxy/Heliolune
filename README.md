@@ -13,7 +13,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 
 > **Alpha 社区测试版**：请先备份存档；遇到问题请附带加载器版本、`latest.log` 与截图提交到 [GitHub Issues](https://github.com/19136644525lxy/Heliolune/issues)。
 
-**当前状态**：`0.1.0-Alpha`，面向 Minecraft 26.4 的 Fabric 与 NeoForge 测试版；56 项单元测试通过，已实机验证日全食、日月同辉与血月。
+**当前状态**：`0.1.0-Alpha`，面向 Minecraft 26.4 的 Fabric 与 NeoForge 测试版；63 项单元测试通过，已实机验证日全食、日月同辉与血月。
 
 ## 特性
 
@@ -55,6 +55,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 | `/heliolune trigger <event> [force]` | 触发事件，如 `total_solar_eclipse`、`blood_moon`、`supermoon` |
 | `/heliolune force solar_eclipse\|lunar_eclipse` | 直接强制触发日全食 / 月全食 |
 | `/heliolune skip` | 跳过当前事件 |
+| `/heliolune harmony [targets]` | 按配置时长开启日月同辉增益（默认自己；控制台执行默认所有在线玩家） |
 | `/heliolune reload` | 热重载配置与数据包 |
 | `/heliolune verify` | 运行天文模型自检（仅调试） |
 | `/heliolune debug sky\|eclipse\|band` | 天空/食象/食带调试输出 |
