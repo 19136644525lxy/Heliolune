@@ -15,12 +15,6 @@
 - 文件：`common/src/main/resources/assets/heliolune/textures/environment/sun.png`
 - 来源：**Heliolune 自绘**，由 Python/Pillow 程序化生成（临边昏暗与细微米粒组织），未使用第三方素材；按项目 Apache License 2.0 分发。
 
-## 明确未使用的素材
-
-- 未提取 **Celestial Skys**（All Rights Reserved）的任何纹理或代码。
-- 未提取任何光影包（Complementary Reimagined / Unbound、BSL、Photon 等）的纹理、着色器或配置。月面只参考 NASA/SDO 公共领域图像作为调色依据，未将其嵌入发行包。
-- 未从原版客户端截图或资源包中复制美术资源。
-
 ## P5 效果图标
 
 - 文件：`common/src/main/resources/assets/heliolune/textures/mob_effect/sun_moon_harmony.png`（18×18 RGBA）
@@ -38,6 +32,6 @@
 
 ## 版本
 
-- v0.1（2026-12-15）：随 P2 建立；记录月面纹理 CC BY 4.0 署名、太阳自绘说明与未使用素材声明。项目所有人署名将在 P8 发布前补充。
+- v0.1（2026-12-15）：随 P2 建立；记录月面纹理 CC BY 4.0 署名与太阳自绘说明。项目所有人署名将在 P8 发布前补充。
 - v0.2（2026-12-15）：P3 改为单张月面 `moon.png` + 实时着色器；更新修改说明并移除已弃用的 `moon_phases.png`。
 - v0.3（2026-12-15）：P5 新增效果图标 `sun_moon_harmony.png`，说明其由 `sun.png` 与 `moon.png` 合成。
