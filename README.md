@@ -1,5 +1,7 @@
 # Heliolune
 
+<img src="common/src/main/resources/assets/heliolune/icon.png" alt="Heliolune 模组图标" width="160">
+
 [English](README_EN.md) | 简体中文
 
 ![Minecraft 26.4](https://img.shields.io/badge/Minecraft-26.4-62B47A)
