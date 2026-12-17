@@ -1,5 +1,7 @@
 # Changelog
 
+[English](CHANGELOG.md) | [简体中文](CHANGELOG_ZH.md)
+
 ## 0.1.1-Alpha — Minecraft 26.4 (Fabric / NeoForge)
 
 ### Changes

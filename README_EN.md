@@ -83,7 +83,7 @@ Release jars are written to `fabric/build/libs/` and `neoforge/build/libs/` with
 
 ## Docs & license
 
-- Release notes: [CHANGELOG.md](CHANGELOG.md)
+- Release notes: [CHANGELOG.md](CHANGELOG.md) | [简体中文](CHANGELOG_ZH.md)
 - Credits and asset licenses: [CREDITS.md](CREDITS.md)
 - Source and issue tracker: [GitHub](https://github.com/19136644525lxy/Heliolune)
 
