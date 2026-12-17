@@ -6,14 +6,14 @@ English | [简体中文](README.md)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-DBBF8B)
 ![NeoForge](https://img.shields.io/badge/Loader-NeoForge-E68A2E)
 ![Java 25](https://img.shields.io/badge/Java-25-ED8B00)
-![Version](https://img.shields.io/badge/Version-0.1.2--Alpha-red)
+![Version](https://img.shields.io/badge/Version-0.1.1--Alpha-red)
 ![License](https://img.shields.io/badge/License-Apache--2.0-blue)
 
 Heliolune is a realistic celestial mod for **Minecraft 26.4**: sun and moon motion, lunar phases, solar and lunar eclipses (including a total solar eclipse corona and blood moons), and gameplay events driven by the sky. Available for **Fabric** and **NeoForge**.
 
 > **Alpha community test build**: back up your worlds first. When reporting issues, please include your loader version, `latest.log`, and screenshots on [GitHub Issues](https://github.com/19136644525lxy/Heliolune/issues).
 
-**Current status**: `0.1.2-Alpha`, a community test build for Minecraft 26.4 on Fabric and NeoForge; 66 unit tests pass, with the total solar eclipse, Sun-Moon Harmony, blood moon, and ModMenu config screen verified in-game.
+**Current status**: `0.1.1-Alpha`, a community test build for Minecraft 26.4 on Fabric and NeoForge; 66 unit tests pass, with the total solar eclipse, Sun-Moon Harmony, blood moon, and ModMenu config screen verified in-game.
 
 ## Features
 
@@ -39,8 +39,8 @@ Heliolune is a realistic celestial mod for **Minecraft 26.4**: sun and moon moti
 
 1. Set up Minecraft 26.4 with Java 25 and your chosen loader.
 2. Place the matching mod jar and required dependencies (Architectury API; Fabric also needs Fabric API) in `mods/`:
-   - Fabric: `Heliolune-MC26.4-Fabric-0.1.2-Alpha.jar`
-   - NeoForge: `Heliolune-MC26.4-NeoForge-0.1.2-Alpha.jar`
+   - Fabric: `Heliolune-MC26.4-Fabric-0.1.1-Alpha.jar`
+   - NeoForge: `Heliolune-MC26.4-NeoForge-0.1.1-Alpha.jar`
 3. Launch the game. Client and server configuration files are generated on first run.
 
 > **Iris shader note**: with a shader pack active, the default `shader_mode=AUTO` falls back to vanilla sky rendering. To test Heliolune's sun, moon, and eclipses, disable the shader pack first or try `shader_mode=NATIVE` (experimental).
