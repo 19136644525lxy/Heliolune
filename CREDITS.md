@@ -20,16 +20,6 @@
 - 文件：`common/src/main/resources/assets/heliolune/textures/mob_effect/sun_moon_harmony.png`（18×18 RGBA）
 - 来源：由项目自身的 `textures/environment/sun.png`（Heliolune 自绘）与 `textures/environment/moon.png`（Solar System Scope，CC BY 4.0，已修改）缩放/正射投影采样后合成，添加深蓝描边；月面部分继续遵循 CC BY 4.0 署名与“已修改”说明。
 
-## 代码依赖与许可
-
-| 依赖 | 许可 | 用途 |
-|---|---|---|
-| Minecraft 26.4（Mojang） | 专有最终用户许可 | 运行平台 |
-| Fabric Loader / Fabric API | Apache-2.0 | Fabric 端 |
-| NeoForge 26.4.0.32-beta | LGPL-2.1 | NeoForge 端 |
-| Architectury API 23.2.3 | LGPL-3.0（Architectury 项目） | 多加载器抽象 |
-| JUnit Jupiter 5.10.2 | EPL-2.0 | 测试 |
-
 ## 版本
 
 - v0.1（2026-12-15）：随 P2 建立；记录月面纹理 CC BY 4.0 署名与太阳自绘说明。项目所有人署名将在 P8 发布前补充。
