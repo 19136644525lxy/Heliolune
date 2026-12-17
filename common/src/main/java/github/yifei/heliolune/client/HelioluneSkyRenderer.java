@@ -55,9 +55,15 @@ public final class HelioluneSkyRenderer {
     private static final float HARMONY_MOON_TYPE = 6.0F;
     private static final float ECLIPSE_MOON_TYPE = 7.0F;
     private static final float SUN_TYPE = 4.0F;
-    private static final float HARMONY_MOON_RADIUS_SCALE = 0.80F;
-    private static final float HARMONY_MOON_RIGHT_OFFSET = 1.15F;
-    private static final float HARMONY_MOON_DOWN_OFFSET = 1.0F;
+    /**
+     * Harmony geometry is expressed as fractions of the configured disc radii,
+     * so both sun_size_scale and moon_size_scale visibly resize the pair.
+     */
+    private static final float HARMONY_DAY_MOON_RADIUS_FACTOR = 0.45F;
+    private static final float HARMONY_DAY_RIGHT_OFFSET = 0.64F;
+    private static final float HARMONY_DAY_DOWN_OFFSET = 0.56F;
+    private static final float HARMONY_NIGHT_SUN_LEFT_OFFSET = 0.60F;
+    private static final float HARMONY_NIGHT_SUN_UP_OFFSET = 0.50F;
     private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
     private static final Supplier<String> SUN_DEBUG_GROUP = () -> "Heliolune Sun";
     private static final Supplier<String> MOON_DEBUG_GROUP = () -> "Heliolune Moon";
@@ -210,7 +216,9 @@ public final class HelioluneSkyRenderer {
         }
         HelioluneClientConfig.Settings config = HelioluneClientConfig.get();
         boolean sunVisible = snapshot.sunAltitudeDeg() >= -1.0;
+        boolean moonVisible = snapshot.moonAltitudeDeg() >= -1.0;
         float sunDiscRadius = sunDiscRadiusWorld(config, snapshot);
+        float moonDiscRadius = moonDiscRadiusWorld(config, snapshot);
         if (sunVisible && snapshot.solarEclipseActive()) {
             // The real lunar texture is drawn in front of the Sun with the exact
             // visual radius ratio; it occludes the Sun disc and corona behind it.
@@ -222,27 +230,46 @@ public final class HelioluneSkyRenderer {
                     packParameters(ECLIPSE_MOON_TYPE, snapshot, rainBrightness));
             return;
         }
-        if (sunVisible && snapshot.harmonyActive()) {
-            // Sun-Moon Harmony: a fully lit silver moon overlapping the lower
-            // right limb of the Sun, mirroring the mob-effect icon. The offset
-            // uses the same world-locked billboard basis as the Sun, so the pair
-            // moves together across the sky instead of rotating with the camera.
-            float radius = sunDiscRadius * HARMONY_MOON_RADIUS_SCALE;
-            double rightOffset = sunDiscRadius * HARMONY_MOON_RIGHT_OFFSET;
-            double upOffset = -sunDiscRadius * HARMONY_MOON_DOWN_OFFSET;
-            computeOffsetBillboardModelView(snapshot.sunDirection(), rightOffset, upOffset, radius);
-            drawBody(renderPass, HARMONY_MOON_DEBUG_GROUP, "MOON", MOON_TEXTURE, SCRATCH_MODEL_VIEW,
-                    packParameters(HARMONY_MOON_TYPE, snapshot, rainBrightness));
+        if (snapshot.harmonyActive()) {
+            if (sunVisible) {
+                // Daytime Sun-Moon Harmony: a fully lit silver moon overlaps the
+                // lower-right limb of the Sun, mirroring the mob-effect icon.
+                // Both discs and their offsets scale with the configured sun and
+                // moon sizes, and the pair stays locked to world directions.
+                float radius = (sunDiscRadius + moonDiscRadius) * HARMONY_DAY_MOON_RADIUS_FACTOR;
+                double separation = sunDiscRadius + radius;
+                double rightOffset = separation * HARMONY_DAY_RIGHT_OFFSET;
+                double upOffset = -separation * HARMONY_DAY_DOWN_OFFSET;
+                computeOffsetBillboardModelView(snapshot.sunDirection(), rightOffset, upOffset, radius);
+                drawBody(renderPass, HARMONY_MOON_DEBUG_GROUP, "MOON", MOON_TEXTURE, SCRATCH_MODEL_VIEW,
+                        packParameters(HARMONY_MOON_TYPE, snapshot, rainBrightness));
+                return;
+            }
+            if (moonVisible && !snapshot.lunarShadowActive()) {
+                // Nighttime Sun-Moon Harmony: anchor the silver full moon on the
+                // real lunar direction and draw the golden Sun symbol with its
+                // corona above-left of it, again matching the buff icon. The
+                // sun quad must include SUN_EXTENT because the shader divides
+                // the sun disc coordinates by that value.
+                float moonRadius = moonDiscRadius;
+                float sunRadius = sunDiscRadius;
+                double separation = sunRadius + moonRadius;
+                double leftOffset = -separation * HARMONY_NIGHT_SUN_LEFT_OFFSET;
+                double upOffset = separation * HARMONY_NIGHT_SUN_UP_OFFSET;
+                computeOffsetBillboardModelView(snapshot.moonDirection(), leftOffset, upOffset,
+                        sunRadius * SUN_EXTENT);
+                drawBody(renderPass, SUN_DEBUG_GROUP, "SUN", SUN_TEXTURE, SCRATCH_MODEL_VIEW,
+                        packParameters(SUN_TYPE, snapshot, rainBrightness));
+                computeBillboardModelView(snapshot.moonDirection(), moonRadius);
+                drawBody(renderPass, HARMONY_MOON_DEBUG_GROUP, "MOON", MOON_TEXTURE, SCRATCH_MODEL_VIEW,
+                        packParameters(HARMONY_MOON_TYPE, snapshot, rainBrightness));
+                return;
+            }
+        }
+        if (!moonVisible) {
             return;
         }
-        if (snapshot.moonAltitudeDeg() < -1.0) {
-            return;
-        }
-        float scale = config.quality() == Quality.HIGH && config.realisticSizes()
-                ? (float) (Math.tan(Math.toRadians(snapshot.moonAngularRadiusDeg()))
-                * CELESTIAL_HEIGHT * config.moonSizeScale() * snapshot.moonVisualScale())
-                : (float) (20.0F * snapshot.moonVisualScale());
-        computeBillboardModelView(snapshot.moonDirection(), scale);
+        computeBillboardModelView(snapshot.moonDirection(), moonDiscRadius);
         drawBody(renderPass, MOON_DEBUG_GROUP, "MOON", MOON_TEXTURE, SCRATCH_MODEL_VIEW,
                 packParameters(MOON_TYPE, snapshot, rainBrightness));
     }
@@ -253,6 +280,14 @@ public final class HelioluneSkyRenderer {
                 ? (float) (Math.tan(Math.toRadians(snapshot.sunAngularRadiusDeg()))
                 * CELESTIAL_HEIGHT * config.sunSizeScale())
                 : 30.0F;
+    }
+
+    private static float moonDiscRadiusWorld(HelioluneClientConfig.Settings config,
+                                             HelioluneSkyState.Snapshot snapshot) {
+        return config.quality() == Quality.HIGH && config.realisticSizes()
+                ? (float) (Math.tan(Math.toRadians(snapshot.moonAngularRadiusDeg()))
+                * CELESTIAL_HEIGHT * config.moonSizeScale() * snapshot.moonVisualScale())
+                : (float) (20.0F * snapshot.moonVisualScale());
     }
 
     private static void computeBillboardModelView(Vec3 direction, float scale) {

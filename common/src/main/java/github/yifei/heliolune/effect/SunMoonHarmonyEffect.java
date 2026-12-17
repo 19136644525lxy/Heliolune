@@ -25,7 +25,7 @@ public final class SunMoonHarmonyEffect extends MobEffect {
     public static final float RESISTANCE_DAMAGE_MULTIPLIER = 0.4F;
 
     public SunMoonHarmonyEffect() {
-        super(MobEffectCategory.BENEFICIAL, COLOR);
+        super(MobEffectCategory.BENEFICIAL, COLOR, Heliolune.HARMONY_PARTICLE);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, Heliolune.id("effect.sun_moon_harmony.strength"),
                 ATTACK_DAMAGE_BONUS, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.MOVEMENT_SPEED, Heliolune.id("effect.sun_moon_harmony.speed"),

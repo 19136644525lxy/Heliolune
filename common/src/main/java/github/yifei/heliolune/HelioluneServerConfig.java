@@ -49,9 +49,11 @@ public final class HelioluneServerConfig {
             # Heliolune server settings.
             # config_version: schema version used for automatic config updates (do not edit)
             config_version=1
-            # Whether the Sun-Moon Harmony buff is granted during a total solar eclipse.
+            # Master switch for automatic Heliolune events, including the independent
+            # Sun-Moon Harmony event (once per 15-day cycle, lasting one full game day).
             enabled=true
-            # Duration of the buff in seconds (1-600). The eclipses themselves are fixed by the calendar.
+            # Duration of the manual /heliolune harmony buff in seconds (1-600).
+            # The automatic Sun-Moon Harmony event always lasts 24000 ticks (one game day).
             duration_seconds=60
             # Master switch for the P5 gameplay mechanics driven by moon/solar events.
             gameplay_enabled=true

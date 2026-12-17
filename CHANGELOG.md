@@ -14,7 +14,11 @@
 - Added complete English and Simplified Chinese translations for the config screen (116 keys per language, identical key sets).
 - Fixed the Sun-Moon Harmony companion moon so its lower-right offset is locked to the world instead of rotating with the player's view.
 - Tightened loader metadata ranges to the Minecraft 26.4 line: NeoForge `[26.4.0,26.5.0)`, Minecraft `[26.4,26.5)`, Architectury `[23.2.3,24.0.0)`; Fabric `minecraft ~26.4` and Architectury `>=23.2.3 <24.0.0`.
-- Updated client config saving/normalization helpers and added 3 tests (66 unit tests passing).
+- Sun-Moon Harmony is now an independent event: every 15-day world-clock cycle has exactly one deterministic random 24,000-tick window (one full game day), derived from the world seed and clock so it survives restarts. It can begin by day or night and grants the visible buff to Overworld Survival/Adventure players for the remaining event time.
+- Added day/night Sun-Moon Harmony sky visuals: a silver companion moon at the Sun's lower right by day, and a silver moon at the real lunar direction with a golden Sun symbol and corona at its upper left by night. Both discs, their separation, and the day/night offsets scale with the client `sun_size_scale` / `moon_size_scale` settings and remain world-locked.
+- Added a custom Sun-Moon Harmony buff particle using two pixel-art sprites cropped from the effect icon, registered for Fabric and NeoForge clients; the effect now emits these particles.
+- Added `sun_moon_harmony` as a triggerable event (`/heliolune trigger sun_moon_harmony [force]`), with `status`, `skip`, canonical alias, help, and English/Chinese localization support (117 keys per language, identical key sets).
+- Updated client config saving/normalization helpers and expanded the test suite to 69 unit tests.
 
 ## 0.1.0-Alpha — Minecraft 26.4 (Fabric / NeoForge)
 

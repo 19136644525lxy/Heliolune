@@ -20,6 +20,7 @@ import github.yifei.heliolune.astronomy.SolarEclipseType;
 import github.yifei.heliolune.astronomy.SolarEclipseVisual;
 import github.yifei.heliolune.astronomy.Vec3;
 import github.yifei.heliolune.astronomy.WorldProjection;
+import github.yifei.heliolune.effect.HarmonySchedule;
 import github.yifei.heliolune.effect.SunMoonHarmonyService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -57,7 +58,8 @@ public final class HelioluneAdminCommand {
     /** Canonical event ids accepted by {@code /heliolune trigger}. */
     public static final List<String> SUPPORTED_EVENTS = List.of(
             "supermoon", "micromoon", "blue_moon", "black_moon", "harvest_moon", "hunters_moon",
-            "full_moon", "new_moon", "blood_moon", "total_lunar_eclipse", "total_solar_eclipse");
+            "full_moon", "new_moon", "blood_moon", "total_lunar_eclipse", "total_solar_eclipse",
+            "sun_moon_harmony");
     private static final double SEARCH_DAYS = 2500.0;
     private static final int ECLIPSE_SEARCH_WINDOWS = 40;
     private static final double ECLIPSE_SEARCH_SPAN = 900.0;
@@ -127,8 +129,11 @@ public final class HelioluneAdminCommand {
             if (!player.isAlive()) {
                 continue;
             }
+            // A manual grant is independent of the automatic event; remove the
+            // event marker so the event's end cleanup does not take it away.
+            player.removeTag(SunMoonHarmonyService.EVENT_TAG);
             player.addEffect(new MobEffectInstance(Heliolune.SUN_MOON_HARMONY.asHolder(),
-                    durationTicks, 0, false, false, true));
+                    durationTicks, 0, false, true, true));
             granted++;
         }
         if (granted == 0) {
@@ -169,6 +174,10 @@ public final class HelioluneAdminCommand {
                 Component.translatable(SolarCycle.phaseAt(day).translationKey()),
                 fmt("%.3f", SolarCycle.activityIndex(day))), false);
         List<Component> active = activeEventNames(state);
+        if (config.enabled()
+                && HarmonySchedule.isActive(overworld.getSeed(), overworld.getOverworldClockTime())) {
+            active.add(eventDisplayName("sun_moon_harmony"));
+        }
         Component events = active.isEmpty()
                 ? Component.translatable("heliolune.command.status.none")
                 : joinComponents(active);
@@ -191,7 +200,8 @@ public final class HelioluneAdminCommand {
         }
         HelioluneServerConfig.Settings config = HelioluneServerConfig.get();
         double day = SunMoonHarmonyService.dayOf(overworld.getOverworldClockTime());
-        double target = findEventCenter(eventId, day, force, config.calendarLeapRule());
+        double target = findEventCenter(eventId, day, force, config.calendarLeapRule(),
+                overworld.getSeed());
         if (Double.isNaN(target)) {
             source.sendFailure(Component.translatable("heliolune.command.trigger.not_found",
                     eventDisplayName(eventId)));
@@ -222,7 +232,7 @@ public final class HelioluneAdminCommand {
         }
         HelioluneServerConfig.Settings config = HelioluneServerConfig.get();
         double day = SunMoonHarmonyService.dayOf(overworld.getOverworldClockTime());
-        double target = skipTargetDay(day, config.calendarLeapRule());
+        double target = skipTargetDay(day, config.calendarLeapRule(), overworld.getSeed());
         if (Double.isNaN(target)) {
             source.sendFailure(Component.translatable("heliolune.command.skip.none"));
             return 0;
@@ -344,11 +354,16 @@ public final class HelioluneAdminCommand {
         if ("lunar_eclipse".equals(normalized) || "total_lunar_eclipse".equals(normalized)) {
             return "blood_moon";
         }
+        if ("harmony".equals(normalized)) {
+            return "sun_moon_harmony";
+        }
         return SUPPORTED_EVENTS.contains(normalized) ? normalized : null;
     }
 
     private static boolean isDateEvent(String eventId) {
-        return !"blood_moon".equals(eventId) && !"total_solar_eclipse".equals(eventId);
+        return !"blood_moon".equals(eventId)
+                && !"total_solar_eclipse".equals(eventId)
+                && !"sun_moon_harmony".equals(eventId);
     }
 
     /** Center day (with fraction) of the date-based event on the given calendar day. */
@@ -391,9 +406,19 @@ public final class HelioluneAdminCommand {
      */
     public static double findEventCenter(String rawEventId, double fromDay, boolean force,
                                          FictionalCalendar.LeapRule rule) {
+        return findEventCenter(rawEventId, fromDay, force, rule, 0L);
+    }
+
+    public static double findEventCenter(String rawEventId, double fromDay, boolean force,
+                                         FictionalCalendar.LeapRule rule, long worldSeed) {
         String eventId = canonicalEvent(rawEventId);
         if (eventId == null) {
             return Double.NaN;
+        }
+        if ("sun_moon_harmony".equals(eventId)) {
+            long clockTicks = HarmonySchedule.clockTicksOfDay(fromDay);
+            HarmonySchedule.Window window = HarmonySchedule.nextWindow(worldSeed, clockTicks, force);
+            return SunMoonHarmonyService.dayOf(window.startTick());
         }
         long calendarDay = (long) Math.floor(fromDay);
         if (isDateEvent(eventId)) {
@@ -452,6 +477,10 @@ public final class HelioluneAdminCommand {
      * eclipse ends after its trigger window; date-based events end at the next midnight.
      */
     public static double skipTargetDay(double day, FictionalCalendar.LeapRule rule) {
+        return skipTargetDay(day, rule, 0L);
+    }
+
+    public static double skipTargetDay(double day, FictionalCalendar.LeapRule rule, long worldSeed) {
         double target = Double.NaN;
         LunarEclipse lunar = activeTotalLunar(day);
         if (lunar != null) {
@@ -467,6 +496,12 @@ public final class HelioluneAdminCommand {
         if (hasAnyDateEvent(MoonEventModel.evaluate(day, rule))) {
             target = Math.max(targetOr(target, day),
                     Math.floor(day) + 1.0 + 1.0 / FictionalCalendar.TICKS_PER_DAY);
+        }
+        HarmonySchedule.Window harmony = HarmonySchedule.activeWindow(
+                worldSeed, HarmonySchedule.clockTicksOfDay(day));
+        if (harmony != null) {
+            target = Math.max(targetOr(target, day),
+                    SunMoonHarmonyService.dayOf(harmony.endTick()));
         }
         return target;
     }
@@ -532,6 +567,7 @@ public final class HelioluneAdminCommand {
             case "new_moon" -> Component.translatable("heliolune.moon_phase.new_moon");
             case "blood_moon" -> Component.translatable("heliolune.event.blood_moon");
             case "total_solar_eclipse" -> Component.translatable("heliolune.solar_eclipse.total");
+            case "sun_moon_harmony" -> Component.translatable("heliolune.event.sun_moon_harmony");
             default -> HelioluneEventPack.displayName(eventId, "heliolune.event." + eventId);
         };
     }

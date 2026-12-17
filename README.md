@@ -15,7 +15,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 
 > **Alpha 社区测试版**：请先备份存档；遇到问题请附带加载器版本、`latest.log` 与截图提交到 [GitHub Issues](https://github.com/19136644525lxy/Heliolune/issues)。
 
-**当前状态**：`0.1.1-Alpha`，面向 Minecraft 26.4 的 Fabric 与 NeoForge 测试版；66 项单元测试通过，已实机验证日全食、日月同辉、血月与 ModMenu 配置界面。
+**当前状态**：`0.1.1-Alpha`，面向 Minecraft 26.4 的 Fabric 与 NeoForge 测试版；69 项单元测试通过，Fabric 已实机验证日全食、血月、日月同辉（昼夜视觉、尺寸缩放与增益粒子）与 ModMenu 配置界面。
 
 ## 特性
 
@@ -23,7 +23,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 - **日全食**：全局正午窗口（与玩家位置无关），真实月盘沿倾斜路径遮挡太阳，包含动态日冕、色球层、天空压暗与星星缓慢淡入。
 - **月全食（血月）**：全局午夜窗口，血红色月面；所有玩家同时可见。
 - **月亮事件**：超级月亮、微月、蓝月、黑月、丰收月、猎户月；配合轻度玩法变化（低重力、幸运、作物/繁殖加速、怪物经验等）。
-- **日月同辉**：日全食期间向主世界生存/冒险玩家发放的限时增益；带有与效果图标一致的天象视觉。
+- **日月同辉**：独立于日食的周期性特殊事件：每个 15 个游戏日周期随机触发一次，持续一个完整游戏日（24000 tick），昼夜均可开始。活动期间主世界生存/冒险玩家获得带自定义太阳/月亮像素粒子的增益；白天在太阳右下方显示银月，夜晚在真实月亮位置显示银月并在其左上方显示金色太阳符号与光晕，整体随客户端太阳/月亮尺寸倍率缩放，且固定在世界方向上。
 - **无侵入内容边界**：不添加新物品、方块、实体、进度或玩法 GUI；所有玩法基于原版机制，仅新增模组配置界面。
 - **管理员命令与配置**：事件触发、跳过、配置热重载、天文自检与调试命令；Fabric 上可通过 ModMenu 打开配置界面并即时保存生效；支持数据包对普通月亮事件文本的覆盖。
 
@@ -54,7 +54,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 | 命令 | 作用 |
 |---|---|
 | `/heliolune status` | 当前日期、月相、太阳活动与活跃事件（不列出未来日食） |
-| `/heliolune trigger <event> [force]` | 触发事件，如 `total_solar_eclipse`、`blood_moon`、`supermoon` |
+| `/heliolune trigger <event> [force]` | 触发事件，如 `total_solar_eclipse`、`blood_moon`、`sun_moon_harmony`、`supermoon` |
 | `/heliolune force solar_eclipse\|lunar_eclipse` | 直接强制触发日全食 / 月全食 |
 | `/heliolune skip` | 跳过当前事件 |
 | `/heliolune harmony [targets]` | 按配置时长开启日月同辉增益（默认自己；控制台执行默认所有在线玩家） |
@@ -67,6 +67,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 ## 配置与兼容性说明
 
 - 客户端配置：`config/heliolune-client.properties`；服务端配置：`heliolune-server.properties`（由服务端生成）。
+- 服务端配置的 `enabled` 控制自动事件总开关（含日月同辉周期事件）；`duration_seconds` 仅用于 `/heliolune harmony` 手动发放的时长，自动日月同辉事件固定持续一个游戏日。客户端 `sun_size_scale` / `moon_size_scale` 同时影响普通日月、日食与日月同辉视觉的大小及相对位置。
 - **ModMenu（Fabric）**：在模组列表打开 Heliolune 的配置界面，可修改天空开关、日月尺寸、渲染质量、光影模式等；点击“完成”立即写入配置文件并生效，无需重启。`NATIVE` 光影模式为**实验性**，已在界面、配置注释与文档中标注。
 - **加载器兼容**：当前版本严格面向 Minecraft 26.4；Fabric 声明 `minecraft ~26.4`、Fabric Loader ≥ 0.20.1，NeoForge 声明 `minecraft [26.4,26.5)`、`neoforge [26.4.0,26.5.0)`，Architectury 限定 23.x。同一 26.4 系列内的加载器补丁更新通常可用；加载器或 Minecraft 升级到新系列后不保证兼容，需要重新适配与测试。
 - 日食事件**不发送**标题/动作栏通知，也不提供未来预报；月亮事件（含血月）默认使用标题栏提示。

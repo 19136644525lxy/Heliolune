@@ -11,6 +11,8 @@ import github.yifei.heliolune.astronomy.SolarEclipse;
 import github.yifei.heliolune.astronomy.SolarEclipseType;
 import github.yifei.heliolune.astronomy.SolarEclipseVisual;
 import github.yifei.heliolune.command.HelioluneAdminCommand;
+import github.yifei.heliolune.effect.HarmonySchedule;
+import github.yifei.heliolune.effect.SunMoonHarmonyService;
 import github.yifei.heliolune.gameplay.HelioluneEclipseWarp;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
@@ -128,6 +130,9 @@ class HelioluneCommandTest {
         assertEquals("total_solar_eclipse", HelioluneAdminCommand.canonicalEvent("solar_eclipse"));
         assertEquals("blood_moon", HelioluneAdminCommand.canonicalEvent("lunar_eclipse"));
         assertEquals("blood_moon", HelioluneAdminCommand.canonicalEvent("total_lunar_eclipse"));
+        assertEquals("sun_moon_harmony", HelioluneAdminCommand.canonicalEvent("harmony"));
+        assertEquals("sun_moon_harmony", HelioluneAdminCommand.canonicalEvent("sun_moon_harmony"));
+        assertTrue(HelioluneAdminCommand.SUPPORTED_EVENTS.contains("sun_moon_harmony"));
         assertEquals(null, HelioluneAdminCommand.canonicalEvent("rainbow"));
 
         double supermoonDay = HelioluneAdminCommand.findEventCenter("supermoon", 0.0, false, rule);
@@ -169,6 +174,29 @@ class HelioluneCommandTest {
         assertEquals(shiftedU2,
                 HelioluneAdminCommand.findEventCenter("blood_moon", 280.66, false, rule), 1.0e-9);
         assertTrue(shiftedU2 > 280.66);
+    }
+
+    @Test
+    void harmonyEventHelpersFollowDeterministicSchedule() {
+        FictionalCalendar.LeapRule rule = FictionalCalendar.LeapRule.EVERY_4_YEARS;
+        long seed = 0L;
+        HarmonySchedule.Window window = HarmonySchedule.windowForCycle(seed, 5);
+        double startDay = SunMoonHarmonyService.dayOf(window.startTick());
+        double endDay = SunMoonHarmonyService.dayOf(window.endTick());
+        HarmonySchedule.Window following = HarmonySchedule.windowForCycle(seed, 6);
+        double followingStart = SunMoonHarmonyService.dayOf(following.startTick());
+
+        assertEquals(startDay, HelioluneAdminCommand.findEventCenter(
+                "sun_moon_harmony", startDay - 0.25, false, rule, seed), 1.0E-9);
+        assertEquals(startDay, HelioluneAdminCommand.findEventCenter(
+                "sun_moon_harmony", startDay - 0.25, true, rule, seed), 1.0E-9);
+        assertEquals(followingStart, HelioluneAdminCommand.findEventCenter(
+                "sun_moon_harmony", startDay + 0.1, false, rule, seed), 1.0E-9);
+        assertEquals(startDay, HelioluneAdminCommand.findEventCenter(
+                "sun_moon_harmony", startDay + 0.1, true, rule, seed), 1.0E-9);
+        double skipped = HelioluneAdminCommand.skipTargetDay(startDay + 0.1, rule, seed);
+        assertTrue(skipped >= endDay - 1.0E-9,
+                "skip must move past the active harmony window");
     }
 
     @Test
