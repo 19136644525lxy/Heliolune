@@ -13,7 +13,7 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 
 > **Alpha 社区测试版**：请先备份存档；遇到问题请附带加载器版本、`latest.log` 与截图提交到 [GitHub Issues](https://github.com/19136644525lxy/Heliolune/issues)。
 
-**当前状态**：`0.1.0-Alpha`，面向 Minecraft 26.4 的 Fabric 与 NeoForge 测试版；63 项单元测试通过，已实机验证日全食、日月同辉与血月。
+**当前状态**：`0.1.1-Alpha`，面向 Minecraft 26.4 的 Fabric 与 NeoForge 测试版；63 项单元测试通过，已实机验证日全食、日月同辉与血月。
 
 ## 特性
 
@@ -39,8 +39,8 @@ Heliolune 是面向 **Minecraft 26.4** 的写实日月天象模组：真实的�
 
 1. 安装对应加载器的 Minecraft 26.4 环境及 Java 25。
 2. 将 **与加载器匹配** 的模组文件与必需前置（Architectury API；Fabric 还需要 Fabric API）放入 `mods/`：
-   - Fabric：`Heliolune-MC26.4-Fabric-0.1.0-Alpha.jar`
-   - NeoForge：`Heliolune-MC26.4-NeoForge-0.1.0-Alpha.jar`
+   - Fabric：`Heliolune-MC26.4-Fabric-0.1.1-Alpha.jar`
+   - NeoForge：`Heliolune-MC26.4-NeoForge-0.1.1-Alpha.jar`
 3. 启动游戏。首次运行会生成客户端/服务端配置文件。
 
 > **Iris 光影提示**：启用光影包时，默认 `shader_mode=AUTO` 会回退到原版天空渲染。要测试 Heliolune 的日月与日食，请先关闭光影包，或尝试 `shader_mode=NATIVE`（实验性）。

@@ -13,7 +13,7 @@ Heliolune is a realistic celestial mod for **Minecraft 26.4**: sun and moon moti
 
 > **Alpha community test build**: back up your worlds first. When reporting issues, please include your loader version, `latest.log`, and screenshots on [GitHub Issues](https://github.com/19136644525lxy/Heliolune/issues).
 
-**Current status**: `0.1.0-Alpha`, a community test build for Minecraft 26.4 on Fabric and NeoForge; 56 unit tests pass, with total solar eclipse, Sun-Moon Harmony, and blood moon verified in-game.
+**Current status**: `0.1.1-Alpha`, a community test build for Minecraft 26.4 on Fabric and NeoForge; 63 unit tests pass, with total solar eclipse, Sun-Moon Harmony, and blood moon verified in-game.
 
 ## Features
 
@@ -39,8 +39,8 @@ Heliolune is a realistic celestial mod for **Minecraft 26.4**: sun and moon moti
 
 1. Set up Minecraft 26.4 with Java 25 and your chosen loader.
 2. Place the matching mod jar and required dependencies (Architectury API; Fabric also needs Fabric API) in `mods/`:
-   - Fabric: `Heliolune-MC26.4-Fabric-0.1.0-Alpha.jar`
-   - NeoForge: `Heliolune-MC26.4-NeoForge-0.1.0-Alpha.jar`
+   - Fabric: `Heliolune-MC26.4-Fabric-0.1.1-Alpha.jar`
+   - NeoForge: `Heliolune-MC26.4-NeoForge-0.1.1-Alpha.jar`
 3. Launch the game. Client and server configuration files are generated on first run.
 
 > **Iris shader note**: with a shader pack active, the default `shader_mode=AUTO` falls back to vanilla sky rendering. To test Heliolune's sun, moon, and eclipses, disable the shader pack first or try `shader_mode=NATIVE` (experimental).

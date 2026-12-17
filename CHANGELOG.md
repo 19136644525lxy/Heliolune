@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1-Alpha — Minecraft 26.4 (Fabric / NeoForge)
+
+### Changes
+
+- Added `/heliolune harmony [targets]` to grant the Sun-Moon Harmony buff for the configured duration (defaults to yourself; run from the console to target all online players).
+- Client and server configs now update automatically on startup: missing options are added with comments, old default sun/moon scales migrate from 20/40 to 40/80, and custom values are preserved.
+- 63 unit tests passing.
+
 ## 0.1.0-Alpha — Minecraft 26.4 (Fabric / NeoForge)
 
 First public alpha for community testing.
