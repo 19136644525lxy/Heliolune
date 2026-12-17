@@ -117,7 +117,8 @@ class HelioluneCommandTest {
                     messages.toString());
             assertEquals(1200, HelioluneAdminCommand.harmonyDurationTicks(60));
             assertEquals(20, HelioluneAdminCommand.harmonyDurationTicks(0));
-            assertEquals(12000, HelioluneAdminCommand.harmonyDurationTicks(999));
+            assertEquals(24000, HelioluneAdminCommand.harmonyDurationTicks(1200));
+            assertEquals(24000, HelioluneAdminCommand.harmonyDurationTicks(9999));
         } finally {
             Language.inject(original);
         }

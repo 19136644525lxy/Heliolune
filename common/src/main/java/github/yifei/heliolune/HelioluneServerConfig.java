@@ -48,13 +48,14 @@ public final class HelioluneServerConfig {
     private static final String DEFAULT_FILE = """
             # Heliolune server settings.
             # config_version: schema version used for automatic config updates (do not edit)
-            config_version=1
+            config_version=2
             # Master switch for automatic Heliolune events, including the independent
             # Sun-Moon Harmony event (once per 15-day cycle, lasting one full game day).
             enabled=true
-            # Duration of the manual /heliolune harmony buff in seconds (1-600).
+            # Duration of the manual /heliolune harmony buff in seconds (1-1200).
+            # The default 1200 seconds is one full game day (20 minutes).
             # The automatic Sun-Moon Harmony event always lasts 24000 ticks (one game day).
-            duration_seconds=60
+            duration_seconds=1200
             # Master switch for the P5 gameplay mechanics driven by moon/solar events.
             gameplay_enabled=true
             # Blood moon (total lunar eclipse): hostile mob buffs, zombie door breaking and beds unusable.
@@ -97,9 +98,9 @@ public final class HelioluneServerConfig {
             # survival/adventure mode and landing safety server-side. Independent of notifications_*.
             eclipse_warp_enabled=true
             """;
-    private static final int CONFIG_VERSION = 1;
+    private static final int CONFIG_VERSION = 2;
     private static final Settings DEFAULTS = new Settings(
-            true, 60, true, true, true, true, true, true, true, true, true,
+            true, 1200, true, true, true, true, true, true, true, true, true,
             true, true, true, true, true,
             FictionalCalendar.LeapRule.EVERY_4_YEARS, NotificationMode.TITLE, true);
     private static volatile Settings settings = DEFAULTS;
@@ -137,8 +138,12 @@ public final class HelioluneServerConfig {
             properties.load(reader);
         }
         Map<String, String> updates = new LinkedHashMap<>();
-        if (ConfigFileUpdater.parseVersion(properties.getProperty("config_version")) < CONFIG_VERSION) {
+        int version = ConfigFileUpdater.parseVersion(properties.getProperty("config_version"));
+        if (version < CONFIG_VERSION) {
             updates.put("config_version", Integer.toString(CONFIG_VERSION));
+            if (version < 2 && "60".equals(properties.getProperty("duration_seconds", "").trim())) {
+                updates.put("duration_seconds", Integer.toString(DEFAULTS.durationSeconds()));
+            }
         }
         try {
             ConfigFileUpdater.Result result = ConfigFileUpdater.apply(path, properties, updates, DEFAULT_FILE);
@@ -155,8 +160,8 @@ public final class HelioluneServerConfig {
 
     private static Settings parseSettings(Properties properties) {
         boolean enabled = parseBoolean(properties.getProperty("enabled"), true);
-        int duration = parseInt(properties.getProperty("duration_seconds"), 60);
-        duration = Math.max(1, Math.min(600, duration));
+        int duration = parseInt(properties.getProperty("duration_seconds"), 1200);
+        duration = Math.max(1, Math.min(1200, duration));
         boolean gameplayEnabled = parseBoolean(properties.getProperty("gameplay_enabled"), true);
         boolean bloodMoonGameplay = parseBoolean(properties.getProperty("blood_moon_gameplay"), true);
         boolean sleepBlocked = parseBoolean(properties.getProperty("sleep_blocked_by_blood_moon"), true);

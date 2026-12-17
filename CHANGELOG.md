@@ -10,7 +10,8 @@
 - Added day/night Sun-Moon Harmony sky visuals: a silver companion moon at the Sun's lower right by day, and a silver moon at the real lunar direction with a golden Sun symbol and corona at its upper left by night. Both discs, their separation, and the day/night offsets scale with the client `sun_size_scale` / `moon_size_scale` settings and remain world-locked.
 - Added a custom Sun-Moon Harmony buff particle using two pixel-art sprites cropped from the effect icon, registered for Fabric and NeoForge clients; the effect now emits these particles.
 - Added `sun_moon_harmony` as a triggerable event (`/heliolune trigger sun_moon_harmony [force]`), with `status`, `skip`, canonical alias, help, and English/Chinese localization support (117 keys per language, identical key sets).
-- Expanded the test suite to 69 unit tests.
+- The manual `/heliolune harmony` command now defaults to 1200 seconds (one full game day); old configs with the previous 60-second default migrate automatically, and the allowed range is 1–1200 seconds.
+- Expanded the test suite to 70 unit tests.
 
 ## 0.1.1-Alpha — Minecraft 26.4 (Fabric / NeoForge)
 

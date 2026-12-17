@@ -148,7 +148,7 @@ public final class HelioluneAdminCommand {
     }
 
     public static int harmonyDurationTicks(int durationSeconds) {
-        return Math.max(1, Math.min(600, durationSeconds)) * 20;
+        return Math.max(1, Math.min(1200, durationSeconds)) * 20;
     }
 
     private static int status(CommandSourceStack source) {
