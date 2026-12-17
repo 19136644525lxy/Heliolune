@@ -67,8 +67,9 @@ public final class HelioluneClientConfig {
             darken_sky_during_eclipse=true
             # quality: LOW (vanilla), MEDIUM (custom textures, vanilla sizes), HIGH (full P2)
             quality=HIGH
-            # shader_mode: AUTO (native sky, safe shader-pack fallback), NATIVE (force Heliolune sky;
-            # experimental bridge when Iris/Oculus is active), VANILLA_PACK (leave sky to shader/resource pack)
+            # shader_mode: AUTO (native sky, safe shader-pack fallback),
+            # NATIVE (EXPERIMENTAL: force the Heliolune sky even when Iris/Oculus is active),
+            # VANILLA_PACK (leave sky to shader/resource pack)
             shader_mode=AUTO
             """;
 
@@ -85,6 +86,10 @@ public final class HelioluneClientConfig {
 
     public static Settings get() {
         return settings;
+    }
+
+    public static Settings defaults() {
+        return DEFAULTS;
     }
 
     public static synchronized void loadIfNeeded() {
@@ -132,6 +137,102 @@ public final class HelioluneClientConfig {
                 loadedSettings.quality(), loadedSettings.realisticSizes(), loadedSettings.sunSizeScale(),
                 loadedSettings.moonSizeScale(), loadedSettings.shaderMode());
         return loadedSettings;
+    }
+
+    /**
+     * Applies the settings immediately and persists them to
+     * {@code config/heliolune-client.properties}. Missing or non-finite sizes
+     * fall back to the defaults and valid sizes are clamped to 0.25 - 256.0.
+     * Used by the ModMenu configuration screen; a restart is not required.
+     */
+    public static synchronized boolean save(Settings updated) {
+        Settings normalized = normalize(updated);
+        try {
+            Path configDir = Minecraft.getInstance().gameDirectory.toPath().resolve("config");
+            writeTo(configDir.resolve("heliolune-client.properties"), normalized);
+            settings = normalized;
+            loaded = true;
+            Heliolune.LOGGER.info(
+                    "Heliolune client config saved (quality={}, realisticSizes={}, sunScale={}, moonScale={}, shaderMode={})",
+                    normalized.quality(), normalized.realisticSizes(), normalized.sunSizeScale(),
+                    normalized.moonSizeScale(), normalized.shaderMode());
+            return true;
+        } catch (Throwable throwable) {
+            Heliolune.LOGGER.warn("Failed to save Heliolune client config", throwable);
+            return false;
+        }
+    }
+
+    public static Settings normalize(Settings input) {
+        if (input == null) {
+            return DEFAULTS;
+        }
+        double sun = clampSize(input.sunSizeScale(), DEFAULTS.sunSizeScale());
+        double moon = clampSize(input.moonSizeScale(), DEFAULTS.moonSizeScale());
+        Quality quality = input.quality() == null ? DEFAULTS.quality() : input.quality();
+        ShaderMode shaderMode = input.shaderMode() == null ? DEFAULTS.shaderMode() : input.shaderMode();
+        return new Settings(
+                input.enabled(),
+                input.forceVanilla(),
+                input.realisticSizes(),
+                sun,
+                moon,
+                input.darkenSkyDuringEclipse(),
+                quality,
+                shaderMode);
+    }
+
+    private static double clampSize(double value, double fallback) {
+        if (!Double.isFinite(value)) {
+            return fallback;
+        }
+        return Math.max(0.25, Math.min(256.0, value));
+    }
+
+    /** Writes a complete, commented configuration file; also used by tests. */
+    static void writeTo(Path file, Settings updated) throws IOException {
+        Settings normalized = normalize(updated);
+        Path parent = file.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        Files.writeString(file, renderFile(normalized), StandardCharsets.UTF_8);
+    }
+
+    static String renderFile(Settings input) {
+        Settings s = normalize(input);
+        return """
+                # Heliolune client rendering options
+                # config_version: schema version used for automatic config updates (do not edit)
+                config_version=1
+                # enabled: master switch for the custom sky renderer
+                enabled=%s
+                # force_vanilla: always draw the vanilla sun and moon
+                force_vanilla=%s
+                # realistic_sizes: use the real angular diameters of the Sun and Moon
+                realistic_sizes=%s
+                # sun_size_scale / moon_size_scale: multiplier on the real angular diameter
+                # (0.25 - 256.0). 1.0 is the real ~0.53 degree disc; the default is
+                # deliberately enlarged so surface detail is readable at normal FOV.
+                sun_size_scale=%s
+                moon_size_scale=%s
+                # darken_sky_during_eclipse: dim the sky and reveal stars during a solar eclipse
+                darken_sky_during_eclipse=%s
+                # quality: LOW (vanilla), MEDIUM (custom textures, vanilla sizes), HIGH (full P2)
+                quality=%s
+                # shader_mode: AUTO (native sky, safe shader-pack fallback),
+                # NATIVE (EXPERIMENTAL: force the Heliolune sky even when Iris/Oculus is active),
+                # VANILLA_PACK (leave sky to shader/resource pack)
+                shader_mode=%s
+                """.formatted(
+                s.enabled(),
+                s.forceVanilla(),
+                s.realisticSizes(),
+                Double.toString(s.sunSizeScale()),
+                Double.toString(s.moonSizeScale()),
+                s.darkenSkyDuringEclipse(),
+                s.quality().name(),
+                s.shaderMode().name());
     }
 
     private static void migrate(Properties properties, Map<String, String> updates) {

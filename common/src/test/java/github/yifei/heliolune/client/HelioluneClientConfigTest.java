@@ -93,4 +93,75 @@ class HelioluneClientConfigTest {
         assertTrue(legacyText.contains("moon_size_scale=33.0"));
         assertTrue(legacyText.contains("config_version=1"));
     }
+
+    @Test
+    void saveWritesEveryFieldAndReloadsTheSameSettings() throws IOException {
+        Path file = tempDir.resolve("saved.properties");
+        HelioluneClientConfig.Settings settings = new HelioluneClientConfig.Settings(
+                false,
+                true,
+                false,
+                12.5,
+                96.0,
+                false,
+                HelioluneClientConfig.Quality.LOW,
+                HelioluneClientConfig.ShaderMode.NATIVE);
+
+        HelioluneClientConfig.writeTo(file, settings);
+
+        String saved = Files.readString(file, StandardCharsets.UTF_8);
+        assertTrue(saved.contains("config_version=1"));
+        assertTrue(saved.contains("enabled=false"));
+        assertTrue(saved.contains("force_vanilla=true"));
+        assertTrue(saved.contains("realistic_sizes=false"));
+        assertTrue(saved.contains("sun_size_scale=12.5"));
+        assertTrue(saved.contains("moon_size_scale=96.0"));
+        assertTrue(saved.contains("darken_sky_during_eclipse=false"));
+        assertTrue(saved.contains("quality=LOW"));
+        assertTrue(saved.contains("shader_mode=NATIVE"));
+        assertTrue(saved.contains("NATIVE (EXPERIMENTAL"));
+
+        HelioluneClientConfig.Settings reloaded = HelioluneClientConfig.loadFrom(file);
+        assertEquals(settings, reloaded);
+    }
+
+    @Test
+    void normalizeClampsSizesAndReplacesMissingEnums() {
+        HelioluneClientConfig.Settings settings = new HelioluneClientConfig.Settings(
+                true,
+                false,
+                true,
+                0.0,
+                Double.NaN,
+                true,
+                null,
+                null);
+
+        HelioluneClientConfig.Settings normalized = HelioluneClientConfig.normalize(settings);
+
+        assertEquals(0.25, normalized.sunSizeScale(), 1.0e-9);
+        assertEquals(80.0, normalized.moonSizeScale(), 1.0e-9);
+        assertEquals(HelioluneClientConfig.Quality.HIGH, normalized.quality());
+        assertEquals(HelioluneClientConfig.ShaderMode.AUTO, normalized.shaderMode());
+
+        HelioluneClientConfig.Settings large = new HelioluneClientConfig.Settings(
+                true, false, true, 999.0, -4.0, true,
+                HelioluneClientConfig.Quality.MEDIUM,
+                HelioluneClientConfig.ShaderMode.VANILLA_PACK);
+        HelioluneClientConfig.Settings largeNormalized = HelioluneClientConfig.normalize(large);
+        assertEquals(256.0, largeNormalized.sunSizeScale(), 1.0e-9);
+        assertEquals(0.25, largeNormalized.moonSizeScale(), 1.0e-9);
+        assertEquals(HelioluneClientConfig.Quality.MEDIUM, largeNormalized.quality());
+        assertEquals(HelioluneClientConfig.ShaderMode.VANILLA_PACK, largeNormalized.shaderMode());
+    }
+
+    @Test
+    void renderedDefaultFileKeepsNativeShaderModeMarkedExperimental() {
+        String rendered = HelioluneClientConfig.renderFile(HelioluneClientConfig.defaults());
+        assertTrue(rendered.contains("config_version=1"));
+        assertTrue(rendered.contains("sun_size_scale=40.0"));
+        assertTrue(rendered.contains("moon_size_scale=80.0"));
+        assertTrue(rendered.contains("NATIVE (EXPERIMENTAL"));
+        assertTrue(rendered.contains("shader_mode=AUTO"));
+    }
 }

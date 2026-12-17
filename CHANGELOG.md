@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2-Alpha — Minecraft 26.4 (Fabric / NeoForge)
+
+### Changes
+
+- Added a load-independent config screen (`HelioluneConfigScreen`) with all 8 client options; editing and pressing Done writes `config/heliolune-client.properties` and applies changes immediately.
+- Added optional ModMenu integration on Fabric (`ModMenuApi` entrypoint, tested with ModMenu 22.0.0-rc.1 / Minecraft 26.4); ModMenu remains optional.
+- Marked `shader_mode=NATIVE` as experimental in the config screen, tooltips, config file comments, and documentation.
+- Added complete English and Simplified Chinese translations for the config screen (116 keys per language, identical key sets).
+- Fixed the Sun-Moon Harmony companion moon so its lower-right offset is locked to the world instead of rotating with the player's view.
+- Tightened loader metadata ranges to the Minecraft 26.4 line: NeoForge `[26.4.0,26.5.0)`, Minecraft `[26.4,26.5)`, Architectury `[23.2.3,24.0.0)`; Fabric `minecraft ~26.4` and Architectury `>=23.2.3 <24.0.0`.
+- Updated client config saving/normalization helpers and added 3 tests (66 unit tests passing).
+
 ## 0.1.1-Alpha — Minecraft 26.4 (Fabric / NeoForge)
 
 ### Changes

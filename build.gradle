@@ -46,6 +46,7 @@ subprojects {
         maven { url = uri("${rootProject.projectDir}/gradle/local-m2") }
         maven { url = 'https://maven.architectury.dev/' }
         maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.terraformersmc.com/releases/' }
     }
 
     dependencies {

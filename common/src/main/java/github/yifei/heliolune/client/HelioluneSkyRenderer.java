@@ -224,11 +224,13 @@ public final class HelioluneSkyRenderer {
         }
         if (sunVisible && snapshot.harmonyActive()) {
             // Sun-Moon Harmony: a fully lit silver moon overlapping the lower
-            // right limb of the Sun, mirroring the mob-effect icon.
+            // right limb of the Sun, mirroring the mob-effect icon. The offset
+            // uses the same world-locked billboard basis as the Sun, so the pair
+            // moves together across the sky instead of rotating with the camera.
             float radius = sunDiscRadius * HARMONY_MOON_RADIUS_SCALE;
             double rightOffset = sunDiscRadius * HARMONY_MOON_RIGHT_OFFSET;
             double upOffset = -sunDiscRadius * HARMONY_MOON_DOWN_OFFSET;
-            computeScreenOffsetBillboardModelView(snapshot.sunDirection(), rightOffset, upOffset, radius);
+            computeOffsetBillboardModelView(snapshot.sunDirection(), rightOffset, upOffset, radius);
             drawBody(renderPass, HARMONY_MOON_DEBUG_GROUP, "MOON", MOON_TEXTURE, SCRATCH_MODEL_VIEW,
                     packParameters(HARMONY_MOON_TYPE, snapshot, rainBrightness));
             return;
@@ -267,41 +269,6 @@ public final class HelioluneSkyRenderer {
         right = right.normalize();
         Vec3 up = right.cross(d).normalize();
         Vec3 center = d.scale(CELESTIAL_HEIGHT).add(right.scale(rightOffset)).add(up.scale(upOffset));
-        buildBillboardModelView(center, right, up, scale);
-    }
-
-    /**
-     * Places the billboard centre using the camera's screen-right and
-     * screen-up axes, so a decorative companion stays at the same on-screen
-     * position (e.g. lower-right of the Sun) regardless of where the player
-     * is looking from.
-     */
-    private static void computeScreenOffsetBillboardModelView(Vec3 direction, double rightOffset,
-                                                               double upOffset, float scale) {
-        Vec3 d = direction.normalize();
-        Vec3 right = d.cross(UP);
-        if (right.length() < 1e-6) {
-            right = new Vec3(1.0, 0.0, 0.0);
-        }
-        right = right.normalize();
-        Vec3 up = right.cross(d).normalize();
-
-        Matrix4f view = new Matrix4f(RenderSystem.getModelViewStack());
-        Vec3 cameraRight = new Vec3(view.m00(), view.m10(), view.m20());
-        if (cameraRight.length() < 1e-6) {
-            cameraRight = right;
-        } else {
-            cameraRight = cameraRight.normalize();
-        }
-        Vec3 cameraUp = new Vec3(view.m01(), view.m11(), view.m21());
-        if (cameraUp.length() < 1e-6) {
-            cameraUp = up;
-        } else {
-            cameraUp = cameraUp.normalize();
-        }
-        Vec3 center = d.scale(CELESTIAL_HEIGHT)
-                .add(cameraRight.scale(rightOffset))
-                .add(cameraUp.scale(upOffset));
         buildBillboardModelView(center, right, up, scale);
     }
 
